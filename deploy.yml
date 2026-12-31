@@ -1,0 +1,45 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blood-bank-deployment
+  namespace: blood-bank-namespace
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: blood-bank
+  template:
+    metadata:
+      labels:
+        app: blood-bank
+    spec:
+      containers:
+        - name: blood-bank-container
+          image: 307869381328.dkr.ecr.us-east-1.amazonaws.com/bloodbank:app
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "1"
+              memory: "2Gi"
+          envFrom:
+            - configMapRef:
+                name: blood-bank-configmap
+            - secretRef:
+                name: blood-bank-secret
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 5

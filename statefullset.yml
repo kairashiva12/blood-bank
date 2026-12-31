@@ -1,0 +1,48 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: blood-bank-statefulset
+  namespace: blood-bank-namespace
+spec:
+  serviceName: "mysql-headless"
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: blood-bank-container
+        image: 307869381328.dkr.ecr.us-east-1.amazonaws.com/bloodbank:db
+        ports:
+        - containerPort: 3306
+          protocol: TCP
+        volumeMounts:
+        - name: blood-bank-storage
+          mountPath: /var/lib/mysql
+
+        envFrom:
+        - configMapRef:
+            name: blood-bank-configmap
+        - secretRef:
+            name: blood-bank-secret
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "1"
+            memory: "2Gi"
+  volumeClaimTemplates:
+  - metadata:
+      name: blood-bank-storage
+    spec:
+      storageClassName: blood-bank-storageclass
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi  
